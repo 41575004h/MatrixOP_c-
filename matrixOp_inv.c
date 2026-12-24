@@ -38,3 +38,39 @@ float* Adjoint(float* matrix, int size)
     }
     return adjoint;
 }
+
+float* Inverse(float* matrix, int size)
+{
+    float* inverse = (float*)malloc(size * size * sizeof(float));
+    float determinant;
+
+    if (size == 2)
+    {
+        determinant = det2X2(matrix);
+        if (determinant == 0)
+        {
+            free(inverse);
+            return NULL; // Inverse does not exist
+        }
+        inverse[0] = matrix[3] / determinant;
+        inverse[1] = -matrix[1] / determinant;
+        inverse[2] = -matrix[2] / determinant;
+        inverse[3] = matrix[0] / determinant;
+    }
+    else if (size == 3)
+    {
+        determinant = det3X3(matrix);
+        if (determinant == 0)
+        {
+            free(inverse);
+            return NULL; // Inverse does not exist
+        }
+        float* adjointMatrix = Adjoint(matrix, size);
+        for (int i = 0; i < size * size; i++)
+        {
+            inverse[i] = adjointMatrix[i] / determinant;
+        }
+        free(adjointMatrix);
+    }
+    return inverse;
+}
